@@ -1,6 +1,8 @@
+## Getting Started
+
 Checks if 2 or 3 colors (entered as RGB values) can be told apart by someone with Deuteranopia (red-green color blindness). Prints a warning for any pair that looks too similar.
 
-Version 2 changes:
+### version 2.0 Updates
 
 -warnings now say why the colors are too close and how to fix it  
 -saves every check to colorResults.txt  
@@ -27,6 +29,10 @@ Red: 200
 Green: 0  
 Blue: 0
 
+Color 1 hex: #FF0000
+
+Color 2 hex: #C80000
+
 Results  
 WARNING: Color 1 and Color 2 are hard to tell apart with Deuteranopia.  
 Why: to someone with Deuteranopia their red-green mix is only 38 apart and their blue is only 0 apart (together they need to be at least 90 apart).  
@@ -42,3 +48,10 @@ the goal for version 2 is to help users understand warnings, improve their color
 
 The suggestions from my program are just general tips and may not be exact for every color combination.
 
+### version 3.0 Updates
+
+the goal for version 3 is to make the checked colors easier to use elsewhere. it now shows hex codes and saves them to colorResults.txt.
+
+added Color.h and Color.cpp for the Color class. it has 3 private rgb values and a constructor that takes rgb. its 2 public functions, getRedGreenMix and getHexCode, are called in main. the rest works the same.
+
+compile with `g++ -std=c++11 *.cpp -o cvp` then run `./cvp`

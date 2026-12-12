@@ -17,6 +17,7 @@
 #include <vector>
 #include <string>
 #include <limits>
+#include "Color.h"
 using namespace std;
 
 //function prototypes
@@ -28,54 +29,54 @@ int main()
 {
 
 
-int numberOfColorsToCheck;
-  int redValue[3],greenValue[3],blueValue[3];
-char userWantsToGoAgain='y';
-int tooCloseLimit=90; //if the diffrence is less than this its too close. 90 seemed ok after testing
-vector<string> resultMessages; //holds every result line from one check so it can be saved to the file
-ofstream resultsFile("colorResults.txt", ios::app); //ios::app adds to the end of the file instead of erasing old results
+    int numberOfColorsToCheck;
+    int redValue[3],greenValue[3],blueValue[3];
+    char userWantsToGoAgain='y';
+    int tooCloseLimit=90; //if the diffrence is less than this its too close. 90 seemed ok after testing
+    vector<string> resultMessages; //holds every result line from one check so it can be saved to the file
+    ofstream resultsFile("colorResults.txt", ios::app); //ios::app adds to the end of the file instead of erasing old results
 
 
 
-cout<<"Color Blindness Pallete Checker"<<endl;
+    cout<<"Color Blindness Pallete Checker"<<endl;
     cout<<"This program checks colors for Deuteranopia (red-green color blindness)."<<endl;
-cout<<"Every check gets saved to colorResults.txt"<<endl;
+    cout<<"Every check gets saved to colorResults.txt"<<endl;
 
-if(!resultsFile)
-{
-    cout<<"Could not open colorResults.txt, results will not be saved."<<endl;
-}
-
-
+    if(!resultsFile)
+    {
+        cout<<"Could not open colorResults.txt, results will not be saved."<<endl;
+    }
 
 
 
-//main loop
-while(userWantsToGoAgain=='y')
-{
-  resultMessages.clear(); //start fresh for this check
 
-  cout<< endl << "How many colors do you want to check? (2 or 3): ";
-  while(!(cin>>numberOfColorsToCheck) || numberOfColorsToCheck<2 || numberOfColorsToCheck>3){
-      if(cin.eof()) return 0;
-      cin.clear();
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');
-      cout<<"Please enter a number, 2 or 3: ";
-  }
 
-  //get the rgb for each color. has to be 0-255 or it makes u retype it
-  for(int i=0;i<numberOfColorsToCheck;i++){
-      cout<<endl<<"Color "<<i+1<<":"<<endl;
+    //main loop
+    while(userWantsToGoAgain=='y')
+    {
+        resultMessages.clear(); //start fresh for this check
 
-    redValue[i]=getColorValue("Red");
-    if(redValue[i]==-1) return 0;
-    greenValue[i]=getColorValue("Green");
-    if(greenValue[i]==-1) return 0;
-    blueValue[i]=getColorValue("Blue");
-    if(blueValue[i]==-1) return 0;
+        cout<< endl << "How many colors do you want to check? (2 or 3): ";
+        while(!(cin>>numberOfColorsToCheck) || numberOfColorsToCheck<2 || numberOfColorsToCheck>3){
+            if(cin.eof()) return 0;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout<<"Please enter a number, 2 or 3: ";
+        }
 
-    resultMessages.push_back("Color "+to_string(i+1)+": R="+to_string(redValue[i])+" G="+to_string(greenValue[i])+" B="+to_string(blueValue[i]));
-  }
+        //get the rgb for each color. has to be 0-255 or it makes u retype it
+        for(int i=0;i<numberOfColorsToCheck;i++){
+            cout<<endl<<"Color "<<i+1<<":"<<endl;
+
+            redValue[i]=getColorValue("Red");
+            if(redValue[i]==-1) return 0;
+            greenValue[i]=getColorValue("Green");
+            if(greenValue[i]==-1) return 0;
+            blueValue[i]=getColorValue("Blue");
+            if(blueValue[i]==-1) return 0;
+
+            resultMessages.push_back("Color "+to_string(i+1)+": R="+to_string(redValue[i])+" G="+to_string(greenValue[i])+" B="+to_string(blueValue[i]));
+        }
 
 
   /*
@@ -90,81 +91,85 @@ while(userWantsToGoAgain=='y')
 
 
 
-  double redGreenMixForColorBlind[3];
+        double redGreenMixForColorBlind[3];
 
-  for(int i=0;i<numberOfColorsToCheck;i++){
-      redGreenMixForColorBlind[i]=0.7*redValue[i]+0.3*greenValue[i];
-  }
+        for(int i=0;i<numberOfColorsToCheck;i++){
+            Color currentColor(redValue[i], greenValue[i], blueValue[i]);
+            redGreenMixForColorBlind[i]=currentColor.getRedGreenMix();
+            string hexMessage="Color "+to_string(i+1)+" hex: "+currentColor.getHexCode();
+            cout<<hexMessage<<endl;
+            resultMessages.push_back(hexMessage);
+        }
 
-  cout<<endl<<"Results"<<endl;
-int numberOfWarnings=0;
-
-
-
-  //compare every color with every other color (1&2, 1&3, 2&3)
-  //j starts at i+1 so it doesnt check the same pair twice or a color with itself
-  for(int i=0;i<numberOfColorsToCheck;i++)
-  {
-    for(int j=i+1;j<numberOfColorsToCheck;j++){
-
-    //how diffrent the 2 colors look = how diffrent the mix is + how diffrent the blue is
-    //if its negative flip it to positive so negatives dont cancel out
-      double differenceInRedGreenMix=redGreenMixForColorBlind[i]-redGreenMixForColorBlind[j];
-    if(differenceInRedGreenMix<0) differenceInRedGreenMix=-differenceInRedGreenMix;
-
-      int differenceInBlue=blueValue[i]-blueValue[j];
-      if(differenceInBlue<0){
-        differenceInBlue=-differenceInBlue;
-      }
+        cout<<endl<<"Results"<<endl;
+        int numberOfWarnings=0;
 
 
 
-    double totalDifferenceBetweenTheTwoColors=differenceInRedGreenMix+differenceInBlue;
-    string pairMessage;
+        //compare every color with every other color (1&2, 1&3, 2&3)
+        //j starts at i+1 so it doesnt check the same pair twice or a color with itself
+        for(int i=0;i<numberOfColorsToCheck;i++)
+        {
+            for(int j=i+1;j<numberOfColorsToCheck;j++){
 
-      if(totalDifferenceBetweenTheTwoColors<tooCloseLimit){
-          pairMessage="WARNING: Color "+to_string(i+1)+" and Color "+to_string(j+1)+" are hard to tell apart with Deuteranopia.";
-        numberOfWarnings++;
-      }
-      else
-      {
-      pairMessage="Color "+to_string(i+1)+" and Color "+to_string(j+1)+" are easy to tell apart.";
-      }
+                //how diffrent the 2 colors look = how diffrent the mix is + how diffrent the blue is
+                //if its negative flip it to positive so negatives dont cancel out
+                double differenceInRedGreenMix=redGreenMixForColorBlind[i]-redGreenMixForColorBlind[j];
+                if(differenceInRedGreenMix<0) differenceInRedGreenMix=-differenceInRedGreenMix;
 
-      cout<<pairMessage<<endl;
-      resultMessages.push_back(pairMessage);
+                int differenceInBlue=blueValue[i]-blueValue[j];
+                if(differenceInBlue<0){
+                    differenceInBlue=-differenceInBlue;
+                }
 
-      //if its a warning tell the user why and how to fix it
-      if(totalDifferenceBetweenTheTwoColors<tooCloseLimit){
-          string feedback=getWhyAndHowToFix(differenceInRedGreenMix, differenceInBlue);
-          cout<<feedback<<endl;
-          resultMessages.push_back(feedback);
-      }
+
+
+                double totalDifferenceBetweenTheTwoColors=differenceInRedGreenMix+differenceInBlue;
+                string pairMessage;
+
+                if(totalDifferenceBetweenTheTwoColors<tooCloseLimit){
+                    pairMessage="WARNING: Color "+to_string(i+1)+" and Color "+to_string(j+1)+" are hard to tell apart with Deuteranopia.";
+                    numberOfWarnings++;
+                }
+                else
+                {
+                    pairMessage="Color "+to_string(i+1)+" and Color "+to_string(j+1)+" are easy to tell apart.";
+                }
+
+                cout<<pairMessage<<endl;
+                resultMessages.push_back(pairMessage);
+
+                //if its a warning tell the user why and how to fix it
+                if(totalDifferenceBetweenTheTwoColors<tooCloseLimit){
+                    string feedback=getWhyAndHowToFix(differenceInRedGreenMix, differenceInBlue);
+                    cout<<feedback<<endl;
+                    resultMessages.push_back(feedback);
+                }
+            }
+        }
+
+
+
+
+        if(numberOfWarnings==0){
+            cout<<"All good! These colors work for people with Deuteranopia."<<endl;
+            resultMessages.push_back("All good! These colors work for people with Deuteranopia.");
+        }
+        else
+        {
+            cout<<"Total warnings: "<<numberOfWarnings<<endl;
+            resultMessages.push_back("Total warnings: "+to_string(numberOfWarnings));
+        }
+
+        saveResultsToFile(resultsFile, resultMessages);
+
+        cout<<endl<<"Do you want to check more colors? (y/n): ";
+        if(!(cin>>userWantsToGoAgain)) break;
     }
-  }
 
-
-
-
-  if(numberOfWarnings==0){
-      cout<<"All good! These colors work for people with Deuteranopia."<<endl;
-      resultMessages.push_back("All good! These colors work for people with Deuteranopia.");
-  }
-  else
-  {
-      cout<<"Total warnings: "<<numberOfWarnings<<endl;
-      resultMessages.push_back("Total warnings: "+to_string(numberOfWarnings));
-  }
-
-  saveResultsToFile(resultsFile, resultMessages);
-
-    cout<<endl<<"Do you want to check more colors? (y/n): ";
-  if(!(cin>>userWantsToGoAgain)) break;
-}
-
-resultsFile.close();
-cout<<"Goodbye!"<<endl;
-  return 0;
+    resultsFile.close();
+    cout<<"Goodbye!"<<endl;
+    return 0;
 }
 
 
